@@ -1,0 +1,38 @@
+# ============================================================
+# Offline cluster dependencies for AfriCOPA pipeline
+# ============================================================
+# Download these on a machine with internet, then transfer to
+# the offline cluster and install with:
+#   pip install /path/to/wheels/*.whl --no-index --find-links /path/to/wheels/
+# ============================================================
+
+# Core (required)
+sacrebleu>=2.0
+editdistance
+seaborn
+statsmodels
+scipy
+numpy
+pandas
+matplotlib
+loguru
+jsonlines
+tabulate
+tqdm
+pyyaml
+regex
+
+# 4-bit quantization (required for decoder-only LLMs)
+bitsandbytes
+
+# COMET-DA (optional — pipeline falls back to ChrF++ alone if these fail)
+# unbabel-comet may pull entmax + jsonargparse==3.13.1 which can be brittle
+# unbabel-comet
+# entmax
+# jsonargparse==3.13.1
+
+# ============================================================
+# Note: PyTorch, Transformers, datasets, accelerate are
+# assumed to be already installed via the cluster's main
+# environment.
+# ============================================================

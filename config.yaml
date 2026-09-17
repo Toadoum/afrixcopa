@@ -1,0 +1,122 @@
+# ============================================================
+# AfriCOPA Pipeline Configuration
+# ============================================================
+
+# --- Target languages ---
+languages:
+  hausa:
+    nllb_code: "hau_Latn"
+    flores_code: "hau_Latn"
+    name: "Hausa"
+  yoruba:
+    nllb_code: "yor_Latn"
+    flores_code: "yor_Latn"
+    name: "Yoruba"
+  wolof:
+    nllb_code: "wol_Latn"
+    flores_code: "wol_Latn"
+    name: "Wolof"
+  amharic:
+    nllb_code: "amh_Ethi"
+    flores_code: "amh_Ethi"
+    name: "Amharic"
+  swahili:
+    nllb_code: "swh_Latn"
+    xcopa_gold: true            # Swahili IS in XCOPA - used as direct validation reference
+    flores_code: "swh_Latn"
+    name: "Swahili"
+  igbo:
+    nllb_code: "ibo_Latn"
+    flores_code: "ibo_Latn"
+    name: "Igbo"
+
+# --- NLLB Translation ---
+translation:
+  model: "facebook/nllb-200-distilled-1.3B"   # swap to 3.3B if VRAM allows
+  src_lang: "eng_Latn"
+  batch_size: 16
+  max_length: 256
+  num_beams: 5
+  device: "cuda"
+
+# --- MT Quality ---
+quality:
+  comet_model: "Unbabel/wmt22-comet-da"
+  chrf_order: 2                                # ChrF++ (word + char n-grams)
+  flores_split: "devtest"
+  flores_n_sentences: 50
+
+# --- Consistency filter ---
+filter:
+  back_translation_model: "facebook/nllb-200-distilled-1.3B"
+  edit_distance_threshold: 0.5
+  min_items_per_language: 300
+
+# --- LLM Evaluation ---
+models:
+  mistral:
+    hf_id: "mistralai/Mistral-7B-Instruct-v0.3"
+    dtype: "bfloat16"
+    load_in_4bit: true
+    chat_template: "mistral"
+  aya_8b:
+    hf_id: "CohereForAI/aya-23-8B"
+    dtype: "bfloat16"
+    load_in_4bit: true
+    chat_template: "aya"
+  mt0_xl:
+    hf_id: "bigscience/mt0-xl"
+    dtype: "float16"
+    load_in_4bit: false
+    chat_template: "seq2seq"
+  afrollama:
+    hf_id: "Jacaranda/AfroLLaMA"
+    dtype: "bfloat16"
+    load_in_4bit: true
+    chat_template: "llama"
+  xglm:
+    hf_id: "facebook/xglm-7.5B"
+    dtype: "float16"
+    load_in_4bit: true
+    chat_template: "completion"
+
+evaluation:
+  shots: [0, 3]
+  max_new_tokens: 256
+  temperature: 0.0              # greedy for reproducibility
+  batch_size: 4
+
+# --- Causal hallucination ---
+hallucination:
+  cot_max_new_tokens: 512
+  re_prompt_max_new_tokens: 64
+
+# --- Paths ---
+paths:
+  data_dir: "data"
+  outputs_dir: "outputs"
+  xcopa_raw: "data/xcopa_en.jsonl"
+  translations_dir: "outputs/translations"
+  scores_dir: "outputs/scores"
+  results_dir: "outputs/results"
+  plots_dir: "outputs/plots"
+
+# --- Offline mode ---
+# Set offline: true on clusters with no internet.
+# Populate offline_model_dirs with paths to folders downloaded
+# by scripts/00_download_offline.py on a machine WITH internet,
+# then rsync/scp the whole models/ directory to the cluster.
+offline: false
+offline_model_dirs:
+  nllb:      "models/nllb-200-distilled-1.3B"
+  comet:     "models/wmt22-comet-da"
+  flores:    "models/flores200"
+  xcopa:     "models/xcopa"
+  mistral:   "models/Mistral-7B-Instruct-v0.3"
+  aya_8b:    "models/aya-23-8B"
+  mt0_xl:    "models/mt0-xl"
+  afrollama: "models/AfroLLaMA"
+  xglm:      "models/xglm-7.5B"
+
+# --- Reproducibility ---
+seed: 42

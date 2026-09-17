@@ -1,0 +1,108 @@
+# ============================================================
+# config_cluster.yaml — the cluster H100
+# Use this as config.yaml on the cluster.
+# ============================================================
+
+languages:
+  hausa:
+    nllb_code: "hau_Latn"
+    flores_code: "hau_Latn"
+    name: "Hausa"
+  yoruba:
+    nllb_code: "yor_Latn"
+    flores_code: "yor_Latn"
+    name: "Yoruba"
+  wolof:
+    nllb_code: "wol_Latn"
+    flores_code: "wol_Latn"
+    name: "Wolof"
+  amharic:
+    nllb_code: "amh_Ethi"
+    flores_code: "amh_Ethi"
+    name: "Amharic"
+  swahili:
+    nllb_code: "swh_Latn"
+    xcopa_gold: true
+    flores_code: "swh_Latn"
+    name: "Swahili"
+  igbo:
+    nllb_code: "ibo_Latn"
+    flores_code: "ibo_Latn"
+    name: "Igbo"
+
+translation:
+  model: "facebook/nllb-200-distilled-1.3B"
+  src_lang: "eng_Latn"
+  batch_size: 32                # H100 80 GB — double batch vs local
+  max_length: 256
+  num_beams: 5
+  device: "cuda"
+
+quality:
+  comet_model: "Unbabel/wmt22-comet-da"
+  chrf_order: 2
+  flores_split: "devtest"
+  flores_n_sentences: 50
+
+filter:
+  back_translation_model: "facebook/nllb-200-distilled-1.3B"
+  edit_distance_threshold: 0.5
+  min_items_per_language: 300
+
+# Aya removed — only models present on cluster
+models:
+  mistral:
+    hf_id: "mistralai/Mistral-7B-Instruct-v0.3"
+    dtype: "bfloat16"
+    load_in_4bit: true
+    chat_template: "mistral"
+  mt0_xl:
+    hf_id: "bigscience/mt0-xl"
+    dtype: "float16"
+    load_in_4bit: false
+    chat_template: "seq2seq"
+  afrollama:
+    # Aya-Expanse used as the African-specialised model slot
+    # (original Jacaranda/AfroLLaMA is gated on HuggingFace)
+    hf_id: "CohereForAI/aya-expanse-8b"
+    dtype: "bfloat16"
+    load_in_4bit: true
+    chat_template: "aya"
+  xglm:
+    hf_id: "facebook/xglm-7.5B"
+    dtype: "float16"
+    load_in_4bit: true
+    chat_template: "completion"
+
+evaluation:
+  shots: [0, 3]
+  max_new_tokens: 256
+  temperature: 0.0
+  batch_size: 8                 # H100: larger batch
+
+hallucination:
+  cot_max_new_tokens: 512
+  re_prompt_max_new_tokens: 64
+
+# Absolute paths on the cluster
+paths:
+  data_dir: "${AFRICOPA_ROOT}/data"
+  outputs_dir: "${AFRICOPA_ROOT}/outputs"
+  xcopa_raw: "${AFRICOPA_ROOT}/data/xcopa_en.jsonl"
+  translations_dir: "${AFRICOPA_ROOT}/outputs/translations"
+  scores_dir: "${AFRICOPA_ROOT}/outputs/scores"
+  results_dir: "${AFRICOPA_ROOT}/outputs/results"
+  plots_dir: "${AFRICOPA_ROOT}/outputs/plots"
+
+offline: true
+offline_model_dirs:
+  nllb:      "${AFRICOPA_ROOT}/models/nllb-200-distilled-1.3B"
+  comet:     "${AFRICOPA_ROOT}/models/wmt22-comet-da"
+  flores:    "${AFRICOPA_ROOT}/models/flores200/floresp-v2.0-rc.3"
+  xcopa:     "${AFRICOPA_ROOT}/models/xcopa"
+  mistral:   "${AFRICOPA_ROOT}/models/Mistral-7B-Instruct-v0.3"
+  mt0_xl:    "${AFRICOPA_ROOT}/models/mt0-xl"
+  afrollama: "${AFRICOPA_ROOT}/models/aya-expanse-8b"
+  xglm:      "${AFRICOPA_ROOT}/models/xglm-7.5B"
+
+seed: 42

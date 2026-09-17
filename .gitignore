@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.Python
+*.egg
+
+# Virtual envs
+venv/
+venv_ex/
+.venv/
+my_venv/
+
+# Data / outputs (heavy)
+outputs/
+models/
+data/
+logs/
+wheels/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
